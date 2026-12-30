@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOBLOX</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --card: #111111;
+      --border: #2a2a2a;
+      --text: #f5f5f5;
+      --muted: #a8a8a8;
+      --accent: #facc15;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      background:
+        linear-gradient(125deg, transparent 32%, rgba(255,255,255,0.09) 33%, transparent 34%),
+        linear-gradient(235deg, transparent 58%, rgba(255,255,255,0.07) 59%, transparent 60%),
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.10), transparent 35%),
+        radial-gradient(circle at 80% 30%, rgba(255,255,255,0.06), transparent 40%),
+        var(--bg);
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      background: #1a1a1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.active, button.primary {
+      background: var(--text);
+      color: #050505;
+    }
+
+    button.google {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 { margin-bottom: 8px; }
+    .price { color: var(--accent); font-weight: 700; margin: 10px 0; font-size: 1.1rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    #status-msg {
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">LOBLOX</div>
+      <div class="user-area">
+        <span id="user-info" class="muted">Não conectado</span>
+        <button id="btn-login" class="google" type="button">Entrar com Google</button>
+        <button id="btn-logout" type="button" style="display:none;">Sair</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="active" type="button" onclick="openTab('loja', this)">Loja</button>
+      <button type="button" onclick="openTab('carrinho', this)">Carrinho (<span id="cart-count">0</span>)</button>
+      <button type="button" onclick="openTab('admin', this)">Painel Admin</button>
+    </div>
+
+    <section id="tab-loja" class="tab-content active">
+      <div class="grid">
+        <div class="card">
+          <h3>Passe VIP</h3>
+          <p class="muted">Acesso exclusivo e benefícios dentro da loja.</p>
+          <div class="price">R$ 29,90</div>
+          <button class="primary" type="button" onclick="addToCart('Passe VIP', 29.90)">Adicionar</button>
+        </div>
+        <div class="card">
+          <h3>Pacote Inicial</h3>
+          <p class="muted">Itens essenciais para começar.</p>
+          <div class="price">R$ 14,90</div>
+          <button class="primary" type="button" onclick="addToCart('Pacote Inicial', 14.90)">Adicionar</button>
+        </div>
+        <div class="card">
+          <h3>Boost Especial</h3>
+          <p class="muted">Vantagem temporária para sua conta.</p>
+          <div class="price">R$ 9,90</div>
+          <button class="primary" type="button" onclick="addToCart('Boost Especial', 9.90)">Adicionar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-carrinho" class="tab-content">
+      <div class="card">
+        <h3>Seu Carrinho</h3>
+        <div id="cart-items" class="muted" style="margin: 12px 0;">Seu carrinho está vazio.</div>
+        <div id="cart-total" style="font-weight: 700; margin-bottom: 12px;"></div>
+        <button class="primary" type="button" onclick="clearCart()">Limpar carrinho</button>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="tab-content">
+      <div class="card">
+        <h3>Painel Admin</h3>
+        <p id="admin-status" class="muted" style="margin-top: 8px;">Faça login com Google para acessar o painel.</p>
+        <div id="admin-details" style="display:none; margin-top: 12px;">
+          <p class="ok">Login autenticado com sucesso!</p>
+          <p class="muted" style="margin-top: 6px;">Projeto Firebase: <strong>loblox-86f93</strong></p>
+        </div>
+        <div id="status-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const cart = [];
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tabs button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      renderCart();
+    }
+
+    function clearCart() {
+      cart.length = 0;
+      renderCart();
+    }
+
+    function renderCart() {
+      const countEl = document.getElementById('cart-count');
+      const itemsEl = document.getElementById('cart-items');
+      const totalEl = document.getElementById('cart-total');
+
+      countEl.textContent = cart.length;
+      if (cart.length === 0) {
+        itemsEl.textContent = 'Seu carrinho está vazio.';
+        totalEl.textContent = '';
+        return;
+      }
+
+      let total = 0;
+      itemsEl.innerHTML = cart.map(item => {
+        total += item.price;
+        return `<div>• ${item.name} — R$ ${item.price.toFixed(2).replace('.', ',')}</div>`;
+      }).join('');
+      totalEl.textContent = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      authDomain: "loblox-86f93.firebaseapp.com",
+      projectId: "loblox-86f93"
+      // Cole aqui sua apiKey e appId do Firebase Console para ativar o login Google real
+    };
+
+    const btnLogin = document.getElementById("btn-login");
+    const btnLogout = document.getElementById("btn-logout");
+    const userInfo = document.getElementById("user-info");
+    const adminStatus = document.getElementById("admin-status");
+    const adminDetails = document.getElementById("admin-details");
+    const statusMsg = document.getElementById("status-msg");
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+
+      btnLogin.addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, provider);
+          statusMsg.textContent = "";
+        } catch (err) {
+          statusMsg.innerHTML = `<span class="err">Erro no login: ${err.message}</span>`;
+        }
+      });
+
+      btnLogout.addEventListener("click", () => signOut(auth));
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          userInfo.textContent = user.displayName || user.email || "Conectado";
+          btnLogin.style.display = "none";
+          btnLogout.style.display = "inline-block";
+          adminStatus.textContent = `Conectado como: ${user.email}`;
+          adminDetails.style.display = "block";
+        } else {
+          userInfo.textContent = "Não conectado";
+          btnLogin.style.display = "inline-block";
+          btnLogout.style.display = "none";
+          adminStatus.textContent = "Faça login com Google para acessar o painel.";
+          adminDetails.style.display = "none";
+        }
+      });
+    } catch (e) {
+      statusMsg.innerHTML = `<span class="err">Aviso Firebase: ${e.message}</span>`;
+    }
+  </script>
+</body>
+</html>
