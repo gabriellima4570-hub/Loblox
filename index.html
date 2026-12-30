@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOBLOX</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f1115;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: #171a21;
+      border-bottom: 1px solid #262b36;
+    }
+    .brand { font-weight: 700; letter-spacing: 1px; font-size: 1.1rem; }
+    button {
+      background: #ff7a00;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #262b36; }
+    main {
+      max-width: 920px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      background: #171a21;
+      border: 1px solid #262b36;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .muted { color: #9ca3af; font-size: 0.9rem; }
+    #admin-panel {
+      display: none;
+      margin-top: 24px;
+      background: #171a21;
+      border: 1px solid #ff7a00;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">LOBLOX</div>
+    <div class="row">
+      <span id="user-status" class="muted">Não autenticado</span>
+      <button id="login-btn" type="button">Entrar com Google</button>
+      <button id="logout-btn" type="button" class="secondary" style="display:none;">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Loja Loblox</h1>
+    <p class="muted">Projeto Firebase: <strong>loblox-86f93</strong> · Repositório: <strong>gabriellima4570-hub/Loblox</strong></p>
+
+    <div class="grid" id="catalog">
+      <div class="card">
+        <h3>Passe VIP</h3>
+        <p class="muted">Acesso antecipado e emblema exclusivo.</p>
+        <button type="button" onclick="addToCart('Passe VIP')">Adicionar</button>
+      </div>
+      <div class="card">
+        <h3>Pacote Inicial</h3>
+        <p class="muted">Itens essenciais para começar.</p>
+        <button type="button" onclick="addToCart('Pacote Inicial')">Adicionar</button>
+      </div>
+    </div>
+
+    <section id="admin-panel">
+      <h2>Painel Admin</h2>
+      <p class="muted">Sessão ativa para gestão rápida da loja.</p>
+      <div id="cart-info" class="muted">Carrinho vazio.</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      authDomain: "loblox-86f93.firebaseapp.com",
+      projectId: "loblox-86f93"
+      // Se tiver apiKey/appId do seu projeto, adicione-os aqui
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    const cart = [];
+    const statusEl = document.getElementById("user-status");
+    const loginBtn = document.getElementById("login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const adminPanel = document.getElementById("admin-panel");
+    const cartInfo = document.getElementById("cart-info");
+
+    window.addToCart = (item) => {
+      cart.push(item);
+      cartInfo.textContent = "Itens no carrinho: " + cart.join(", ");
+    };
+
+    loginBtn.addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Erro ao entrar: " + err.message);
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        statusEl.textContent = user.email || user.displayName || "Autenticado";
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+        adminPanel.style.display = "block";
+      } else {
+        statusEl.textContent = "Não autenticado";
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
+        adminPanel.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
